@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Healthcare Analytics System</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- CSS stylesheet link -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- ApexCharts JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">✚</div>
+                <div class="brand-name">
+                    <h2>PulseAnalytics</h2>
+                    <span>Healthcare Diagnostics</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-link active" data-target="dashboard">
+                    <span class="icon">📊</span> Overview Dashboard
+                </a>
+                <a href="#" class="nav-link" data-target="diagnostics">
+                    <span class="icon">🔍</span> Diagnostics
+                </a>
+                <a href="#" class="nav-link" data-target="predictor">
+                    <span class="icon">🧠</span> Patient Predictor
+                </a>
+                <a href="#" class="nav-link" data-target="forecaster">
+                    <span class="icon">📈</span> Admissions Forecast
+                </a>
+                <a href="#" class="nav-link" data-target="ingest">
+                    <span class="icon">📤</span> Ingest Dataset
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>System Version 1.0.0</p>
+                <p>Powered by Advanced Python</p>
+            </div>
+        </aside>
+
+        <!-- Main Panel Content -->
+        <main class="main-panel">
+            <!-- Header area with global filters -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h1 id="page-title">Overview Dashboard</h1>
+                    <p id="page-subtitle">Descriptive statistics and demographic breakdowns</p>
+                </div>
+                
+                <!-- Dynamic Filters Panel (Visible across most views) -->
+                <div class="filter-panel" id="global-filters">
+                    <div class="filter-group">
+                        <label for="filter-disease">Disease</label>
+                        <select id="filter-disease" class="filter-select">
+                            <option value="">All Diseases</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-age">Age Group</label>
+                        <select id="filter-age" class="filter-select">
+                            <option value="">All Ages</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-gender">Gender</label>
+                        <select id="filter-gender" class="filter-select">
+                            <option value="">All Genders</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-severity">Severity</label>
+                        <select id="filter-severity" class="filter-select">
+                            <option value="">All Severities</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" id="btn-clear-filters">Clear</button>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- ==================== OVERVIEW DASHBOARD VIEW ==================== -->
+                <section id="view-dashboard" class="content-section active">
+                    <!-- KPI Cards Grid -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon patients-icon">👥</div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Total Patient Records</span>
+                                <h3 class="kpi-value" id="kpi-patients">Loading...</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon stay-icon">⏳</div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Avg Length of Stay</span>
+                                <h3 class="kpi-value" id="kpi-stay">Loading...</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon cost-icon">💰</div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Avg Treatment Cost</span>
+                                <h3 class="kpi-value" id="kpi-cost">Loading...</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon disease-icon">🩺</div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Top Diagnosed Disease</span>
+                                <h3 class="kpi-value" id="kpi-disease" style="font-size: 1.15rem; word-break: break-all;">Loading...</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Layout -->
+                    <div class="charts-row">
+                        <div class="chart-card card-large">
+                            <div class="card-header">
+                                <h3>Top 10 Disease Distribution</h3>
+                                <span class="badge">Volume</span>
+                            </div>
+                            <div class="chart-container" id="chart-disease-dist"></div>
+                        </div>
+                        
+                        <div class="chart-card card-small">
+                            <div class="card-header">
+                                <h3>Patient Gender Distribution</h3>
+                                <span class="badge">Demographics</span>
+                            </div>
+                            <div class="chart-container" id="chart-gender-dist"></div>
+                        </div>
+                    </div>
+
+                    <div class="charts-row">
+                        <div class="chart-card card-half">
+                            <div class="card-header">
+                                <h3>Age Group Distribution</h3>
+                                <span class="badge">Demographics</span>
+                            </div>
+                            <div class="chart-container" id="chart-age-dist"></div>
+                        </div>
+                        
+                        <div class="chart-card card-half">
+                            <div class="card-header">
+                                <h3>Admissions by Admission Type</h3>
+                                <span class="badge">Operations</span>
+                            </div>
+                            <div class="chart-container" id="chart-admission-type"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== DIAGNOSTICS VIEW ==================== -->
+                <section id="view-diagnostics" class="content-section">
+                    <div class="diagnostics-intro card-wide">
+                        <h3>Diagnostic Relationship Analysis</h3>
+                        <p>This panel evaluates structural relationships between operational variables. Real billing details are simulated based on patient ages and length of stay to examine operational costs.</p>
+                    </div>
+                    
+                    <div class="charts-row">
+                        <div class="chart-card card-large">
+                            <div class="card-header">
+                                <h3>Length of Stay vs Treatment Cost</h3>
+                                <span class="badge">Correlation Analysis</span>
+                            </div>
+                            <p class="chart-subtitle">Sample of 500 patients. Points colored by risk category.</p>
+                            <div class="chart-container" id="chart-scatter-cost"></div>
+                        </div>
+                        
+                        <div class="chart-card card-small">
+                            <div class="card-header">
+                                <h3>Diagnostic Insights</h3>
+                            </div>
+                            <div class="insights-panel">
+                                <div class="insight-item">
+                                    <div class="insight-icon">📈</div>
+                                    <div class="insight-text">
+                                        <h4>Stay-Cost Corelation</h4>
+                                        <p>Length of stay is the strongest driver of Treatment Cost, showing a high positive correlation as expected.</p>
+                                    </div>
+                                </div>
+                                <div class="insight-item">
+                                    <div class="insight-icon">🧑‍🦳</div>
+                                    <div class="insight-text">
+                                        <h4>Age Influence</h4>
+                                        <p>Older patient groups exhibit a slightly higher baseline length of stay, which directly translates to increased diagnostic and treatment charges.</p>
+                                    </div>
+                                </div>
+                                <div class="insight-item">
+                                    <div class="insight-icon">⚠️</div>
+                                    <div class="insight-text">
+                                        <h4>High Severity Risk</h4>
+                                        <p>Extreme and Major severity classifications correspond strongly with high treatment costs, regardless of patient age group.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== PATIENT PREDICTOR VIEW ==================== -->
+                <section id="view-predictor" class="content-section">
+                    <div class="predictor-grid">
+                        <!-- Prediction Input Form Card -->
+                        <div class="chart-card flex-form">
+                            <div class="card-header">
+                                <h3>Clinical Risk Assessment Form</h3>
+                                <p class="card-desc">Evaluate the patient's operational risk level (Low, Medium, High stay probability) using the Random Forest Classifier model.</p>
+                            </div>
+                            
+                            <form id="risk-form" class="predictor-form">
+                                <div class="form-group">
+                                    <label for="pred-age">Patient Age Group</label>
+                                    <select id="pred-age" class="form-control" required>
+                                        <option value="" disabled selected>Select age group</option>
+                                        <option value="0 to 17">0 to 17</option>
+                                        <option value="18 to 29">18 to 29</option>
+                                        <option value="30 to 49">30 to 49</option>
+                                        <option value="50 to 69">50 to 69</option>
+                                        <option value="70 or Older">70 or Older</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="pred-gender">Patient Gender</label>
+                                    <select id="pred-gender" class="form-control" required>
+                                        <option value="" disabled selected>Select gender</option>
+                                        <option value="F">Female (F)</option>
+                                        <option value="M">Male (M)</option>
+                                        <option value="U">Other (U)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="pred-cost">Expected Treatment Cost (Ksh)</label>
+                                    <input type="number" id="pred-cost" class="form-control" placeholder="e.g. 15000" min="50" max="1000000" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="pred-severity">Severity of Illness Classification</label>
+                                    <select id="pred-severity" class="form-control" required>
+                                        <option value="" disabled selected>Select illness severity</option>
+                                        <option value="Minor">Minor</option>
+                                        <option value="Moderate">Moderate</option>
+                                        <option value="Major">Major</option>
+                                        <option value="Extreme">Extreme</option>
+                                    </select>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary" id="btn-assess">Run Machine Learning Assessment</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Prediction Result Card -->
+                        <div class="chart-card" id="predictor-result-card">
+                            <div class="card-header">
+                                <h3>Assessment Results</h3>
+                                <p class="card-desc">Random Forest Inference Output</p>
+                            </div>
+                            
+                            <!-- Placeholder state -->
+                            <div class="result-placeholder" id="result-placeholder">
+                                <div class="brain-graphic">🧠</div>
+                                <h4>Ready for Inference</h4>
+                                <p>Fill in the clinical factors form on the left and submit to view prediction confidence, risk factors, and analysis.</p>
+                            </div>
+                            
+                            <!-- Result state (Hidden by default) -->
+                            <div class="result-content hidden" id="result-content">
+                                <div class="result-badge-container">
+                                    <span class="result-label">PREDICTED RISK LEVEL</span>
+                                    <div class="risk-badge" id="predicted-risk-badge">MEDIUM</div>
+                                </div>
+                                
+                                <div class="prob-section">
+                                    <h4>Prediction Confidence Breakdowns</h4>
+                                    <div class="prob-bar-container">
+                                        <div class="prob-bar-label">
+                                            <span>High Risk</span>
+                                            <span id="prob-val-high">0%</span>
+                                        </div>
+                                        <div class="prob-bar-track">
+                                            <div class="prob-bar-fill high-fill" id="prob-fill-high" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="prob-bar-container">
+                                        <div class="prob-bar-label">
+                                            <span>Medium Risk</span>
+                                            <span id="prob-val-medium">0%</span>
+                                        </div>
+                                        <div class="prob-bar-track">
+                                            <div class="prob-bar-fill medium-fill" id="prob-fill-medium" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="prob-bar-container">
+                                        <div class="prob-bar-label">
+                                            <span>Low Risk</span>
+                                            <span id="prob-val-low">0%</span>
+                                        </div>
+                                        <div class="prob-bar-track">
+                                            <div class="prob-bar-fill low-fill" id="prob-fill-low" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="importance-section">
+                                    <h4>Feature Importance Metrics</h4>
+                                    <p class="chart-subtitle">Relative model weights assigned during training</p>
+                                    <div class="chart-container" id="chart-feature-importance" style="height: 160px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== FORECASTER VIEW ==================== -->
+                <section id="view-forecaster" class="content-section">
+                    <div class="diagnostics-intro card-wide">
+                        <h3>Admissions Demand Forecasting Module</h3>
+                        <p>Evaluate upcoming hospital demand based on historical admission trends. Predictions are modeled using <strong>Linear Regression (LR)</strong> and <strong>ARIMA</strong> models to project admissions 6 months into the future.</p>
+                    </div>
+                    
+                    <div class="charts-row">
+                        <div class="chart-card card-wide">
+                            <div class="card-header">
+                                <h3>Monthly Admissions Forecast</h3>
+                                <span class="badge" id="forecasting-status">Fitted ARIMA (1,1,1)</span>
+                            </div>
+                            <div class="chart-container" id="chart-admissions-forecast" style="height: 380px;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Forecast Table row -->
+                    <div class="charts-row">
+                        <div class="chart-card card-wide">
+                            <div class="card-header">
+                                <h3>Forecast Projections Table</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table" id="forecast-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Forecast Period</th>
+                                            <th>Linear Regression Projection</th>
+                                            <th>ARIMA Model Projection</th>
+                                            <th>Demand Trend</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="forecast-table-body">
+                                        <!-- Will be filled dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== DATA INGEST VIEW ==================== -->
+                <section id="view-ingest" class="content-section">
+                    <div class="ingest-container">
+                        <div class="chart-card card-wide">
+                            <div class="card-header">
+                                <h3>Ingest New Healthcare Dataset</h3>
+                                <p class="card-desc">Upload a new CSV export of hospital inpatient discharge records. The system will automatically execute the data cleaning pipeline, rename matching fields, clip outliers, derive the Risk Levels, and rebuild the database index.</p>
+                            </div>
+                            
+                            <div class="upload-zone" id="drop-zone">
+                                <div class="upload-icon">📁</div>
+                                <h4>Drag & Drop CSV File here</h4>
+                                <p>or click to browse your local filesystem</p>
+                                <input type="file" id="file-input" accept=".csv" class="hidden-input">
+                            </div>
+                            
+                            <div class="file-details hidden" id="file-details-panel">
+                                <div class="file-info">
+                                    <span class="file-name" id="selected-file-name">filename.csv</span>
+                                    <span class="file-size" id="selected-file-size">0 KB</span>
+                                </div>
+                                <button class="btn btn-primary" id="btn-upload-file">Process and Ingest File</button>
+                            </div>
+                            
+                            <!-- Processing logs / progress -->
+                            <div class="progress-container hidden" id="upload-progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-bar-fill progress-active" style="width: 50%" id="upload-progress-fill"></div>
+                                </div>
+                                <p id="upload-progress-status">Cleaning and aggregating dataset... Please wait (this may take up to a minute for large files)</p>
+                            </div>
+                            
+                            <div class="alert-box success hidden" id="upload-alert-success">
+                                <strong>Success!</strong> Dataset was ingested, clean pipeline ran, and dashboard metrics have been updated.
+                            </div>
+                            
+                            <div class="alert-box error hidden" id="upload-alert-error">
+                                <strong>Error:</strong> Failed to process dataset. Please ensure the CSV has matching columns.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- main JS script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

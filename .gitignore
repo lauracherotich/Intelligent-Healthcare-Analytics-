@@ -1,0 +1,18 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database (too large, contains real data)
+healthcare.db
+
+# Large data files (too big for git, keep locally or on Drive)
+cleaned_healthcare_data .xls
+
+# Large trained model (141MB, exceeds GitHub's 100MB limit)
+risk_prediction_model.pkl
+
+# Uploads folder (likely user-generated/runtime data)
+uploads/
